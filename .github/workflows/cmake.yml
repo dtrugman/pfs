@@ -7,6 +7,11 @@ env:
 
 jobs:
   build:
+    strategy:
+      fail-fast: false
+      matrix:
+        standard: [11, 14, 17, 20, 23]
+    name: Build & Test (C++${{ matrix.standard }})
     runs-on: ubuntu-latest
 
     steps:
@@ -18,7 +23,12 @@ jobs:
     - name: Configure CMake
       shell: bash
       working-directory: ${{github.workspace}}/build
-      run: cmake $GITHUB_WORKSPACE -DCMAKE_BUILD_TYPE=$BUILD_TYPE
+      run: >
+        cmake "$GITHUB_WORKSPACE"
+        -DCMAKE_BUILD_TYPE="$BUILD_TYPE"
+        -DCMAKE_CXX_STANDARD=${{ matrix.standard }}
+        -DCMAKE_CXX_STANDARD_REQUIRED=ON
+        -DCMAKE_CXX_EXTENSIONS=OFF
 
     - name: Build
       working-directory: ${{github.workspace}}/build
