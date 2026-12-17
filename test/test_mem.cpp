@@ -1,7 +1,8 @@
 #include <fcntl.h>
 
 #include "catch.hpp"
-#include <memory>
+
+#include <type_traits>
 
 #include "pfs/procfs.hpp"
 
@@ -56,6 +57,13 @@ TEST_CASE("Read mem", "[mem][read]")
     REQUIRE(secret == extracted);
 }
 
+// Returning a by-value parameter forces a move. The source is destroyed
+// before the caller reads from the new owner.
+static pfs::mem transfer_ownership(pfs::mem source)
+{
+    return source;
+}
+
 TEST_CASE("Move mem transfers ownership without double-close", "[mem][move]")
 {
     std::vector<uint8_t> secret = {'s', 'e', 'c', 'r', 'e', 't'};
@@ -65,13 +73,9 @@ TEST_CASE("Move mem transfers ownership without double-close", "[mem][move]")
 
     auto self = pfs::procfs().get_task();
 
-    std::unique_ptr<pfs::mem> mem1(new pfs::mem(self.get_mem()));
-    pfs::mem mem2 = std::move(*mem1);
-    // Destroy the moved-from object immediately. If the move constructor did not
-    // clear mem1's fd, this will close the fd still owned by mem2.
-    mem1.reset();
+    auto owner = transfer_ownership(self.get_mem());
 
-    // Use mem2 here and verify it still works.
-    auto extracted = mem2.read(static_cast<loff_t>(secret_offset), secret.size());
+    // If the moved-from object closed the shared fd, this read will fail.
+    auto extracted = owner.read(static_cast<loff_t>(secret_offset), secret.size());
     REQUIRE(secret == extracted);
 }
