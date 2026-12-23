@@ -25,6 +25,7 @@
 #include <vector>
 
 #include "block.hpp"
+#include "cpufreq_policy.hpp"
 #include "types.hpp"
 
 namespace pfs {
@@ -42,6 +43,10 @@ public:
 
     sysfs& operator=(const sysfs&) = delete;
     sysfs& operator=(sysfs&&) = delete;
+
+public: // CPU frequency API
+    cpufreq_policy get_cpufreq_policy(const std::string& policy_name) const;
+    std::set<cpufreq_policy> get_cpufreq_policies() const;
 
 public: // Block API
     block get_block(const std::string& block_name) const;
