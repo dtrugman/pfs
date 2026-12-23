@@ -693,6 +693,13 @@ struct block_stat
     unsigned long long flush_ticks;     // total wait time for flush requests [unit: ms]
 };
 
+// Hint: See 'https://docs.kernel.org/driver-api/thermal/sysfs-api.html'
+struct thermal_trip_point
+{
+    std::string type; // active, passive, hot or critical
+    long long temp;   // [unit: millidegree Celsius]
+};
+
 // Exposes information about the syscall being executed by a task.
 // See:
 // - https://man7.org/linux/man-pages/man5/proc_pid_syscall.5.html
