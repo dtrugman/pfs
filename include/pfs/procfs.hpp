@@ -63,6 +63,9 @@ public: // System API
 
     uptime get_uptime() const;
 
+    // resource: cpu, memory, io or irq
+    pressure get_pressure(const std::string& resource) const;
+
     proc_stat get_stat() const;
 
     std::unordered_map<std::string, size_t> get_meminfo() const;

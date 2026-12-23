@@ -21,15 +21,17 @@
 #include <iterator>
 #include <system_error>
 
-#include "pfs/parsers/filesystems.hpp"
-#include "pfs/parsers/meminfo.hpp"
+#include "pfs/parser_error.hpp"
 #include "pfs/parsers/buddyinfo.hpp"
 #include "pfs/parsers/cgroup_controller.hpp"
-#include "pfs/parsers/loadavg.hpp"
-#include "pfs/parsers/uptime.hpp"
-#include "pfs/parsers/modules.hpp"
+#include "pfs/parsers/filesystems.hpp"
 #include "pfs/parsers/lines.hpp"
+#include "pfs/parsers/loadavg.hpp"
+#include "pfs/parsers/meminfo.hpp"
+#include "pfs/parsers/modules.hpp"
+#include "pfs/parsers/pressure.hpp"
 #include "pfs/parsers/proc_stat.hpp"
+#include "pfs/parsers/uptime.hpp"
 #include "pfs/procfs.hpp"
 #include "pfs/utils.hpp"
 
@@ -162,6 +164,35 @@ uptime procfs::get_uptime() const
 
     auto line = utils::readline(path);
     return parsers::parse_uptime_line(line);
+}
+
+pressure procfs::get_pressure(const std::string& resource) const
+{
+    static const std::string PRESSURE_DIR("pressure/");
+    auto path = _root + PRESSURE_DIR + resource;
+
+    std::vector<std::pair<std::string, pressure_record>> records;
+    parsers::parse_file_lines(path, std::back_inserter(records),
+                              parsers::parse_pressure_line);
+
+    pressure output = {};
+    for (const auto& record : records)
+    {
+        if (record.first == "some")
+        {
+            output.some = record.second;
+        }
+        else if (record.first == "full")
+        {
+            output.full = record.second;
+        }
+        else
+        {
+            throw parser_error("Corrupted pressure - Unexpected record type",
+                               record.first);
+        }
+    }
+    return output;
 }
 
 proc_stat procfs::get_stat() const
