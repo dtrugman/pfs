@@ -72,4 +72,26 @@ std::set<block> sysfs::get_blocks() const
     return blocks;
 }
 
+thermal_zone sysfs::get_thermal_zone(const std::string& zone_name) const
+{
+    return thermal_zone(_root, zone_name);
+}
+
+std::set<thermal_zone> sysfs::get_thermal_zones() const
+{
+    static const std::string ZONE_PREFIX("thermal_zone");
+
+    std::set<thermal_zone> zones;
+    for (auto zone_name :
+         utils::enumerate_files(_root + thermal_zone::THERMAL_DIR))
+    {
+        if (zone_name.compare(0, ZONE_PREFIX.size(), ZONE_PREFIX) == 0)
+        {
+            zones.emplace(get_thermal_zone(zone_name));
+        }
+    }
+
+    return zones;
+}
+
 } // namespace pfs

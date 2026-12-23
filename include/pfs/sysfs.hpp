@@ -25,6 +25,7 @@
 #include <vector>
 
 #include "block.hpp"
+#include "thermal_zone.hpp"
 #include "types.hpp"
 
 namespace pfs {
@@ -46,6 +47,10 @@ public:
 public: // Block API
     block get_block(const std::string& block_name) const;
     std::set<block> get_blocks() const;
+
+public: // Thermal API
+    thermal_zone get_thermal_zone(const std::string& zone_name) const;
+    std::set<thermal_zone> get_thermal_zones() const;
 
 private: // Private utilities
     static std::string build_root(std::string root);
