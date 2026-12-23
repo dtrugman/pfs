@@ -408,6 +408,23 @@ struct load_average
     int last_created_task;
 };
 
+// Hint: See 'https://docs.kernel.org/accounting/psi.html'
+struct pressure_record
+{
+    double avg10;  // share of time stalled, last 10s [unit: percent]
+    double avg60;  // share of time stalled, last 60s [unit: percent]
+    double avg300; // share of time stalled, last 300s [unit: percent]
+    unsigned long long total; // total stall time [unit: us]
+};
+
+// A record whose line is not in the file is all zeros
+// (e.g. 'full' for cpu before Linux 5.13, 'some' for irq).
+struct pressure
+{
+    pressure_record some;
+    pressure_record full;
+};
+
 struct proc_stat
 {
     template <typename T>
