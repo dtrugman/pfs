@@ -72,4 +72,21 @@ std::set<block> sysfs::get_blocks() const
     return blocks;
 }
 
+net_interface sysfs::get_net_interface(const std::string& interface_name) const
+{
+    return net_interface(_root, interface_name);
+}
+
+std::set<net_interface> sysfs::get_net_interfaces() const
+{
+    std::set<net_interface> interfaces;
+    for (auto interface_name :
+         utils::enumerate_files(_root + net_interface::NET_DIR))
+    {
+        interfaces.emplace(get_net_interface(interface_name));
+    }
+
+    return interfaces;
+}
+
 } // namespace pfs
