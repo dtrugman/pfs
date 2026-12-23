@@ -56,6 +56,28 @@ void sysfs::validate_root(const std::string& root)
     }
 }
 
+cpufreq_policy sysfs::get_cpufreq_policy(const std::string& policy_name) const
+{
+    return cpufreq_policy(_root, policy_name);
+}
+
+std::set<cpufreq_policy> sysfs::get_cpufreq_policies() const
+{
+    static const std::string POLICY_PREFIX("policy");
+
+    std::set<cpufreq_policy> policies;
+    for (auto policy_name :
+         utils::enumerate_files(_root + cpufreq_policy::CPUFREQ_DIR))
+    {
+        if (policy_name.compare(0, POLICY_PREFIX.size(), POLICY_PREFIX) == 0)
+        {
+            policies.emplace(get_cpufreq_policy(policy_name));
+        }
+    }
+
+    return policies;
+}
+
 block sysfs::get_block(const std::string& block_name) const
 {
     return block(_root, block_name);
