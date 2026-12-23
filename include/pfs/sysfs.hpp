@@ -25,6 +25,7 @@
 #include <vector>
 
 #include "block.hpp"
+#include "net_interface.hpp"
 #include "types.hpp"
 
 namespace pfs {
@@ -46,6 +47,10 @@ public:
 public: // Block API
     block get_block(const std::string& block_name) const;
     std::set<block> get_blocks() const;
+
+public: // Network API
+    net_interface get_net_interface(const std::string& interface_name) const;
+    std::set<net_interface> get_net_interfaces() const;
 
 private: // Private utilities
     static std::string build_root(std::string root);
